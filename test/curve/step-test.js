@@ -11,10 +11,22 @@ it("line.curve(curveStep)(data) generates the expected path", () => {
   assertPathEqual(l([[0, 1], [2, 3], [4, 5]]), "M0,1L1,1L1,3L3,3L3,5L4,5");
 });
 
+it("line.curve(curveStep)(data) jumps at the midpoint between points, holding the left value", () => {
+  const l = line().curve(curveStep);
+  // Verticals at x = 6, 16, 27 (midpoints), not at the points themselves;
+  // each horizontal holds the left point's height until the midpoint.
+  assertPathEqual(l([[0, 4], [12, 15], [20, 6], [34, 18]]), "M0,4L6,4L6,15L16,15L16,6L27,6L27,18L34,18");
+});
+
 it("area.curve(curveStep)(data) generates the expected path", () => {
   const a = area().curve(curveStep);
   assert.strictEqual(a([]), null);
   assertPathEqual(a([[0, 1]]), "M0,1L0,0Z");
   assertPathEqual(a([[0, 1], [2, 3]]), "M0,1L1,1L1,3L2,3L2,0L1,0L1,0L0,0Z");
   assertPathEqual(a([[0, 1], [2, 3], [4, 5]]), "M0,1L1,1L1,3L3,3L3,5L4,5L4,0L3,0L3,0L1,0L1,0L0,0Z");
+});
+
+it("area.curve(curveStep)(data) jumps at the midpoint between points, holding the left value", () => {
+  const a = area().curve(curveStep);
+  assertPathEqual(a([[0, 4], [12, 15], [20, 6], [34, 18]]), "M0,4L6,4L6,15L16,15L16,6L27,6L27,18L34,18L34,0L27,0L27,0L16,0L16,0L6,0L6,0L0,0Z");
 });
